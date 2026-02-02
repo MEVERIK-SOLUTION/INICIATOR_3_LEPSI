@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>INICIATOR 3.0 – Pro kalkulačka</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@450;600;750;850&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="bgShapes" aria-hidden="true">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+    <div class="shape s4"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M10 22L24 11l14 11v15a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V22Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M19 40V27h10v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brandTitle">INICIATOR <span class="muted">3.0</span></div>
+        <div class="brandSub">Geometrie • Energetika • Dotace • Report</div>
+      </div>
+    </div>
+
+    <div class="topActions">
+      <div class="searchWrap">
+        <span class="kbd">⌘K</span>
+        <input id="quickFind" type="search" placeholder="Rychlé hledání polí (např. plocha, Qh, okna)…" />
+      </div>
+
+      <button class="btn btn-ghost" id="btnDemo" title="Načíst demo data">Demo</button>
+
+      <label class="btn btn-ghost fileBtn" title="Import JSON">
+        Import
+        <input id="fileImport" type="file" accept="application/json" />
+      </label>
+
+      <button class="btn btn-ghost" id="btnExport" title="Export projektu do JSON">Export</button>
+      <button class="btn btn-ghost" id="btnReset" title="Vymazat formuláře">Reset</button>
+      <button class="btn btn-primary" id="btnPrint" title="Tisk / PDF report">Report</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="rail">
+      <div class="card cardPad">
+        <div class="railHead">
+          <div>
+            <div class="h6">Projekt</div>
+            <div class="muted small" id="railSub">připraveno</div>
+          </div>
+          <span class="pill" id="pillStatus">OK</span>
+        </div>
+
+        <div class="progress">
+          <div class="progressBar" id="progressBar"></div>
+        </div>
+
+        <nav class="stepper" aria-label="Kroky">
+          <button class="step is-active" data-step="1">
+            <span class="stepNum">1</span>
+            <span class="stepMeta">
+              <span class="stepName">Projekt</span>
+              <span class="stepDesc">adresy, režim, klima</span>
+            </span>
+          </button>
+          <button class="step" data-step="2">
+            <span class="stepNum">2</span>
+            <span class="stepMeta">
+              <span class="stepName">Geometrie</span>
+              <span class="stepDesc">obálka, okna, objem</span>
+            </span>
+          </button>
+          <button class="step" data-step="3">
+            <span class="stepNum">3</span>
+            <span class="stepMeta">
+              <span class="stepName">Energetika</span>
+              <span class="stepDesc">Qh, ztráty, opatření</span>
+            </span>
+          </button>
+          <button class="step" data-step="4">
+            <span class="stepNum">4</span>
+            <span class="stepMeta">
+              <span class="stepName">Dotace</span>
+              <span class="stepDesc">scénář, bonusy, stropy</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="tip">
+          <div class="tipTitle">Nápověda</div>
+          <div class="tipBody" id="helpText">Vyplň krok 1 a pokračuj. Vše se počítá živě.</div>
+        </div>
+
+        <div class="miniGrid">
+          <div class="miniItem">
+            <div class="miniLabel">Autosave</div>
+            <div class="miniVal ok">zapnuto</div>
+          </div>
+          <div class="miniItem">
+            <div class="miniLabel">Verze</div>
+            <div class="miniVal" id="miniVersion">0.2</div>
+          </div>
+          <div class="miniItem">
+            <div class="miniLabel">Aktualizace</div>
+            <div class="miniVal" id="miniUpdated">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card cardPad">
+        <div class="resultsTop">
+          <div>
+            <div class="h6">Dashboard</div>
+            <div class="muted small" id="resultsSub">živý náhled</div>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="btnCopySummary">Kopírovat</button>
+        </div>
+
+        <div class="kpiGrid">
+          <div class="kpi">
+            <div class="kpiLabel">Užitná plocha</div>
+            <div class="kpiValue" id="kpiArea">—</div>
+            <div class="kpiHint">m²</div>
+          </div>
+          <div class="kpi">
+            <div class="kpiLabel">Plocha obálky</div>
+            <div class="kpiValue" id="kpiEnvelope">—</div>
+            <div class="kpiHint">m²</div>
+          </div>
+          <div class="kpi">
+            <div class="kpiLabel">Qh před → po</div>
+            <div class="kpiValue" id="kpiQh">—</div>
+            <div class="kpiHint">kWh/rok</div>
+          </div>
+          <div class="kpi">
+            <div class="kpiLabel">Úspora</div>
+            <div class="kpiValue" id="kpiSaving">—</div>
+            <div class="kpiHint">%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpiLabel">Měrná potřeba</div>
+            <div class="kpiValue" id="kpiSpecific">—</div>
+            <div class="kpiHint">kWh/m²·rok</div>
+          </div>
+          <div class="kpi accent">
+            <div class="kpiLabel">Odhad dotace</div>
+            <div class="kpiValue" id="kpiSubsidy">—</div>
+            <div class="kpiHint">Kč</div>
+          </div>
+        </div>
+
+        <div class="chartBox">
+          <div class="chartHead">
+            <div class="muted small">Qh srovnání</div>
+            <div class="muted small" id="chartNote">modelový odhad</div>
+          </div>
+          <canvas id="qhChart" width="640" height="220"></canvas>
+        </div>
+
+        <details class="details" open>
+          <summary>Audit & rozpad</summary>
+          <pre class="mono" id="breakdownText">—</pre>
+        </details>
+
+        <div class="warn" id="validationBox" hidden>
+          <div class="warnTitle">Co chybí / co zkontrolovat</div>
+          <ul class="warnList" id="validationList"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="card">
+        <div class="stageHead">
+          <div>
+            <div class="h4" id="panelTitle">1) Projekt</div>
+            <div class="muted small" id="panelSub">Základní údaje</div>
+          </div>
+          <div class="stageActions">
+            <button class="btn btn-sm btn-ghost" id="btnPrev">Zpět</button>
+            <button class="btn btn-sm btn-primary" id="btnNext">Další</button>
+          </div>
+        </div>
+
+        <div class="stageBody">
+          <section class="stepPage" data-step-page="1">
+            <div class="sectionTitle">Rychlé nastavení</div>
+            <div class="grid2">
+              <div class="field" data-key="projectName">
+                <label for="projectName">Název projektu</label>
+                <input id="projectName" type="text" placeholder="Např. RD Novákovi" />
+                <div class="hint">Interní název pro tým.</div>
+              </div>
+
+              <div class="field" data-key="program">
+                <label for="program">Program</label>
+                <select id="program">
+                  <option value="nzu_odpbd" selected>NZÚ – Oprav dům po babičce</option>
+                  <option value="nzu_light">NZÚ Light (scaffold)</option>
+                  <option value="other">Interní režim</option>
+                </select>
+                <div class="hint">Pravidla dotací jsou v <span class="monoInline">rules.json</span> (editovatelné).</div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field" data-key="address">
+                <label for="address">Adresa</label>
+                <input id="address" type="text" placeholder="Město, ulice, č.p." />
+              </div>
+              <div class="field" data-key="region">
+                <label for="region">Kraj / oblast</label>
+                <input id="region" type="text" placeholder="Např. Středočeský kraj" />
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field" data-key="buildingType">
+                <label for="buildingType">Typ objektu</label>
+                <select id="buildingType">
+                  <option value="rd" selected>Rodinný dům</option>
+                  <option value="bd">Bytový dům</option>
+                  <option value="other">Jiné</option>
+                </select>
+              </div>
+
+              <div class="field" data-key="climateZone">
+                <label for="climateZone">Klimatická oblast</label>
+                <select id="climateZone">
+                  <option value="cz_avg" selected>ČR – průměr</option>
+                  <option value="cz_cold">ČR – chladnější oblast</option>
+                  <option value="cz_warm">ČR – teplejší oblast</option>
+                </select>
+                <div class="hint">Ovlivňuje modelový odhad Qh (HDD).</div>
+              </div>
+
+              <div class="field" data-key="mode">
+                <label for="mode">Režim vyplňování</label>
+                <select id="mode">
+                  <option value="quick" selected>Rychlý</option>
+                  <option value="detail">Detailní</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="details soft" id="advancedProject">
+              <summary>Pokročilé údaje (volitelné)</summary>
+              <div class="grid3 mt">
+                <div class="field" data-key="ownerAge">
+                  <label for="ownerAge">Věk žadatele</label>
+                  <input id="ownerAge" type="number" min="0" step="1" placeholder="např. 30" />
+                </div>
+                <div class="field" data-key="householdMembers">
+                  <label for="householdMembers">Osob v domácnosti</label>
+                  <input id="householdMembers" type="number" min="1" step="1" placeholder="např. 3" />
+                </div>
+                <div class="field" data-key="notes">
+                  <label for="notes">Poznámka</label>
+                  <input id="notes" type="text" placeholder="stručně…" />
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="stepPage" data-step-page="2" hidden>
+            <div class="sectionTitle">Geometrie & obálka</div>
+
+            <div class="grid3">
+              <div class="field" data-key="shapePreset">
+                <label for="shapePreset">Tvarový preset</label>
+                <select id="shapePreset">
+                  <option value="compact" selected>Kompaktní (nižší obálka)</option>
+                  <option value="standard">Standard</option>
+                  <option value="complex">Členitý (vyšší obálka)</option>
+                </select>
+                <div class="hint">Pomůže odhadu obálky, když ji neznáš.</div>
+              </div>
+
+              <div class="field" data-key="levels">
+                <label for="levels">Počet podlaží</label>
+                <input id="levels" type="number" min="1" step="1" value="2" />
+              </div>
+
+              <div class="field" data-key="ceilingHeight">
+                <label for="ceilingHeight">Světlá výška</label>
+                <div class="unit">
+                  <input id="ceilingHeight" type="number" min="2" step="0.05" value="2.6" />
+                  <span>m</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field" data-key="floorArea">
+                <label for="floorArea">Užitná plocha</label>
+                <div class="unit">
+                  <input id="floorArea" type="number" min="0" step="0.1" placeholder="např. 120" />
+                  <span>m²</span>
+                </div>
+                <div class="hint">Klíčový vstup. Ovlivní energetiku i dotace.</div>
+              </div>
+
+              <div class="field" data-key="envelopeArea">
+                <label for="envelopeArea">Plocha obálky</label>
+                <div class="unit">
+                  <input id="envelopeArea" type="number" min="0" step="0.1" placeholder="nebo nech prázdné" />
+                  <span>m²</span>
+                </div>
+                <div class="hint">Když necháš prázdné, odhadne se z plochy + tvaru.</div>
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field" data-key="windowArea">
+                <label for="windowArea">Plocha oken</label>
+                <div class="unit">
+                  <input id="windowArea" type="number" min="0" step="0.1" placeholder="např. 22" />
+                  <span>m²</span>
+                </div>
+              </div>
+
+              <div class="field" data-key="infiltrationN">
+                <label for="infiltrationN">Infiltrace n50</label>
+                <div class="unit">
+                  <input id="infiltrationN" type="number" min="0" step="0.1" placeholder="např. 3.0" />
+                  <span>1/h</span>
+                </div>
+              </div>
+
+              <div class="field" data-key="heatedVolume">
+                <label for="heatedVolume">Vytápěný objem</label>
+                <div class="unit">
+                  <input id="heatedVolume" type="number" min="0" step="0.1" placeholder="nebo odhad" />
+                  <span>m³</span>
+                </div>
+                <div class="hint">Když necháš prázdné, odhadne se (plocha × výška).</div>
+              </div>
+            </div>
+
+            <details class="details soft" open>
+              <summary>Konstrukce (U-hodnoty) – před opatřením</summary>
+              <div class="grid3 mt">
+                <div class="field" data-key="uWall">
+                  <label for="uWall">U stěny</label>
+                  <div class="unit">
+                    <input id="uWall" type="number" min="0" step="0.01" placeholder="např. 1.1" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+                <div class="field" data-key="uRoof">
+                  <label for="uRoof">U střechy</label>
+                  <div class="unit">
+                    <input id="uRoof" type="number" min="0" step="0.01" placeholder="např. 0.9" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+                <div class="field" data-key="uWindows">
+                  <label for="uWindows">U oken</label>
+                  <div class="unit">
+                    <input id="uWindows" type="number" min="0" step="0.01" placeholder="např. 2.3" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+              </div>
+              <div class="muted small mt2">Pokud U nevyplníš, použijí se typické hodnoty (rychlý režim).</div>
+            </details>
+          </section>
+
+          <section class="stepPage" data-step-page="3" hidden>
+            <div class="sectionTitle">Energetika & opatření</div>
+
+            <div class="grid2">
+              <div class="field" data-key="qhBefore">
+                <label for="qhBefore">Qh před (roční potřeba tepla)</label>
+                <div class="unit">
+                  <input id="qhBefore" type="number" min="0" step="1" placeholder="nebo odhad" />
+                  <span>kWh/rok</span>
+                </div>
+                <div class="hint">Když necháš prázdné, odhadne se z obálky, U a klima.</div>
+              </div>
+
+              <div class="field" data-key="qhAfter">
+                <label for="qhAfter">Qh po</label>
+                <div class="unit">
+                  <input id="qhAfter" type="number" min="0" step="1" placeholder="nebo spočítat z opatření" />
+                  <span>kWh/rok</span>
+                </div>
+                <div class="hint">Když je prázdné, dopočítá se z cílových parametrů níže.</div>
+              </div>
+            </div>
+
+            <div class="grid3">
+              <div class="field">
+                <label class="toggle">
+                  <input id="mInsulation" type="checkbox" />
+                  <span>Zateplení obálky</span>
+                </label>
+                <div class="hint">Nastaví cílové U pro stěnu/střechu.</div>
+              </div>
+
+              <div class="field">
+                <label class="toggle">
+                  <input id="mWindows" type="checkbox" />
+                  <span>Výměna oken</span>
+                </label>
+                <div class="hint">Nastaví cílové U oken.</div>
+              </div>
+
+              <div class="field">
+                <label class="toggle">
+                  <input id="mHRV" type="checkbox" />
+                  <span>Rekuperace</span>
+                </label>
+                <div class="hint">Sníží větrací ztráty.</div>
+              </div>
+            </div>
+
+            <details class="details soft" open>
+              <summary>Cílové parametry po opatření (editovatelné)</summary>
+              <div class="grid3 mt">
+                <div class="field" data-key="uWallTarget">
+                  <label for="uWallTarget">U stěny (po)</label>
+                  <div class="unit">
+                    <input id="uWallTarget" type="number" min="0" step="0.01" value="0.25" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+                <div class="field" data-key="uRoofTarget">
+                  <label for="uRoofTarget">U střechy (po)</label>
+                  <div class="unit">
+                    <input id="uRoofTarget" type="number" min="0" step="0.01" value="0.18" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+                <div class="field" data-key="uWindowsTarget">
+                  <label for="uWindowsTarget">U oken (po)</label>
+                  <div class="unit">
+                    <input id="uWindowsTarget" type="number" min="0" step="0.01" value="0.9" />
+                    <span>W/m²K</span>
+                  </div>
+                </div>
+              </div>
+              <div class="grid3 mt2">
+                <div class="field" data-key="ventReduction">
+                  <label for="ventReduction">Snížení větracích ztrát</label>
+                  <div class="unit">
+                    <input id="ventReduction" type="number" min="0" step="1" value="35" />
+                    <span>%</span>
+                  </div>
+                </div>
+                <div class="field" data-key="tempSetpoint">
+                  <label for="tempSetpoint">Vnitřní teplota</label>
+                  <div class="unit">
+                    <input id="tempSetpoint" type="number" min="18" step="0.5" value="20" />
+                    <span>°C</span>
+                  </div>
+                </div>
+                <div class="field" data-key="dhwShare">
+                  <label for="dhwShare">Podíl TUV v Qh</label>
+                  <div class="unit">
+                    <input id="dhwShare" type="number" min="0" step="1" value="15" />
+                    <span>%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="muted small mt2">Pozn.: model zjednodušuje normové výpočty – slouží pro rychlou orientaci v týmu.</div>
+            </details>
+
+            <div class="sectionTitle mt2">Další technologie (pro scénář dotací)</div>
+            <div class="grid3">
+              <div class="field">
+                <label class="toggle">
+                  <input id="mHP" type="checkbox" />
+                  <span>Tepelné čerpadlo</span>
+                </label>
+                <div class="hint">Bonus (scaffold).</div>
+              </div>
+              <div class="field">
+                <label class="toggle">
+                  <input id="mPV" type="checkbox" />
+                  <span>Fotovoltaika</span>
+                </label>
+                <div class="hint">Bonus (scaffold).</div>
+              </div>
+              <div class="field">
+                <label class="toggle">
+                  <input id="mEV" type="checkbox" />
+                  <span>EV nabíjení</span>
+                </label>
+                <div class="hint">Bonus (scaffold).</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="stepPage" data-step-page="4" hidden>
+            <div class="sectionTitle">Dotace & scénář</div>
+
+            <div class="grid2">
+              <div class="field" data-key="disadvantaged">
+                <label for="disadvantaged">Zvýhodněná oblast</label>
+                <select id="disadvantaged">
+                  <option value="no" selected>Ne / nevím</option>
+                  <option value="yes">Ano</option>
+                </select>
+              </div>
+
+              <div class="field" data-key="financing">
+                <label for="financing">Financování</label>
+                <select id="financing">
+                  <option value="own" selected>Vlastní</option>
+                  <option value="loan">Úvěr</option>
+                  <option value="preferential_loan">Zvýhodněný úvěr (scaffold)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field" data-key="budget">
+                <label for="budget">Rozpočet realizace</label>
+                <div class="unit">
+                  <input id="budget" type="number" min="0" step="1000" placeholder="např. 1200000" />
+                  <span>Kč</span>
+                </div>
+                <div class="hint">Použije se pro stropy/omezení dle pravidel (scaffold).</div>
+              </div>
+
+              <div class="field" data-key="priority">
+                <label for="priority">Cíl</label>
+                <select id="priority">
+                  <option value="max_subsidy" selected>Max dotace</option>
+                  <option value="balanced">Vyvážené</option>
+                  <option value="fast">Rychlé schválení</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="details soft" open>
+              <summary>Pravidla & koeficienty (scaffold)</summary>
+              <div class="muted small mt">V souboru <span class="monoInline">rules.json</span> jsou tabulky – můžeš je upravit bez zásahu do kódu.</div>
+              <div class="grid2 mt2">
+                <div class="field" data-key="rulesProfile">
+                  <label for="rulesProfile">Profil pravidel</label>
+                  <select id="rulesProfile">
+                    <option value="default" selected>default</option>
+                    <option value="strict">strict (nižší odhady)</option>
+                    <option value="optimistic">optimistic (vyšší odhady)</option>
+                  </select>
+                </div>
+                <div class="field" data-key="auditMode">
+                  <label for="auditMode">Audit mód</label>
+                  <select id="auditMode">
+                    <option value="on" selected>Zapnuto (rozpad)</option>
+                    <option value="off">Vypnuto</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <div class="callout">
+              <div class="calloutTitle">Pozor</div>
+              <div class="calloutText">
+                Kalkulace dotací je zde jako <b>konfigurovatelný scaffold</b>. Pro ostrý provoz sem vložíme vaše historické pravidla/bonusy
+                (nebo oficiální metodiku) – UI i exporty jsou připravené.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="stageFoot">
+          <div class="left">
+            <span class="pill" id="pillStep">Krok 1/4</span>
+            <span class="muted small" id="pillHint">Základní údaje</span>
+          </div>
+          <div class="right">
+            <span class="muted small" id="saveIndicator">Uloženo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="printRoot" class="printRoot" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

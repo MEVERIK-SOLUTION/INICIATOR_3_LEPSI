@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "version": "0.2",
+    "disclaimer": "Dotace jsou pouze orientační scaffold – pro ostrý výpočet vložte ověřená pravidla."
+  },
+  "energyTargets": {
+    "uWall": 0.25,
+    "uRoof": 0.18,
+    "uWindows": 0.9,
+    "ventReductionPct": 35
+  },
+  "profiles": {
+    "default": {
+      "baseFixed": 140000,
+      "perM2": 1200,
+      "perSavingPt": 2200,
+      "savingCap": 60,
+      "bonuses": {
+        "insulation": 30000,
+        "windows": 20000,
+        "hrv": 15000,
+        "hp": 40000,
+        "pv": 25000,
+        "ev": 8000
+      },
+      "bonusDisadvantaged": 15000,
+      "bonusPreferentialLoan": 10000,
+      "capBudgetPct": 0.6,
+      "capAbsolute": 650000,
+      "programMultiplierLight": 0.7
+    },
+    "strict": {
+      "baseFixed": 120000,
+      "perM2": 1050,
+      "perSavingPt": 1900,
+      "savingCap": 55,
+      "bonuses": {
+        "insulation": 25000,
+        "windows": 16000,
+        "hrv": 12000,
+        "hp": 32000,
+        "pv": 20000,
+        "ev": 6000
+      },
+      "bonusDisadvantaged": 12000,
+      "bonusPreferentialLoan": 8000,
+      "capBudgetPct": 0.55,
+      "capAbsolute": 560000,
+      "programMultiplierLight": 0.65
+    },
+    "optimistic": {
+      "baseFixed": 160000,
+      "perM2": 1350,
+      "perSavingPt": 2600,
+      "savingCap": 65,
+      "bonuses": {
+        "insulation": 35000,
+        "windows": 24000,
+        "hrv": 18000,
+        "hp": 48000,
+        "pv": 30000,
+        "ev": 10000
+      },
+      "bonusDisadvantaged": 18000,
+      "bonusPreferentialLoan": 14000,
+      "capBudgetPct": 0.65,
+      "capAbsolute": 740000,
+      "programMultiplierLight": 0.75
+    }
+  }
+}
